@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.join(__dirname, "..");
+const root = __dirname;
 
 function rowsFromSeed(data) {
   const rows = [];
@@ -39,7 +39,7 @@ function readConfig() {
 async function main() {
   const inputPath = process.argv[2];
   if (!inputPath) {
-    console.error("Usage: node scripts/seed-places.mjs <places.json>");
+    console.error("Usage: node places/seed-places.mjs <places.json>");
     console.error("JSON shape: { \"Area\": { \"category\": [\"Place name\"] }, \"Everywhere\": {} }");
     process.exit(1);
   }
@@ -58,7 +58,7 @@ async function main() {
 
   if (!url || !anonKey || anonKey === placeholder) {
     console.error(
-      "Set your anon key in supabase/supabase-config.js or PLACES_SUPABASE_ANON_KEY, then run again."
+      "Set your anon key in places/supabase/supabase-config.js or PLACES_SUPABASE_ANON_KEY, then run again."
     );
     process.exit(1);
   }

@@ -1,2 +1,0 @@
--- Places are added through places.html (or scripts/seed-places.mjs with your own JSON).
--- No default location data is stored in the repository.

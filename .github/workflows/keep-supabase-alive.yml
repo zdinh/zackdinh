@@ -28,6 +28,6 @@ jobs:
           echo "HTTP $response (pinged_at=${timestamp})"
           cat /tmp/body
           if [ "$response" != "204" ] && [ "$response" != "200" ]; then
-            echo "Keepalive update failed. Re-run supabase/keepalive.sql in the SQL Editor (UPDATE policy required)."
+            echo "Keepalive update failed. Re-run places/supabase/keepalive.sql in the SQL Editor (UPDATE policy required)."
             exit 1
           fi

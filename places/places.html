@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Places</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --pill-height: 3rem;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Times New Roman", Times, serif;
+        background: #ffffff;
+        color: #111111;
+      }
+
+      #app-content,
+      .auth-gate {
+        width: min(100%, 20rem);
+      }
+
+      main {
+        text-align: center;
+        padding: 2rem;
+        width: 100%;
+      }
+
+      .page-title {
+        margin: 0 0 1rem;
+        font-size: 1.5rem;
+        font-weight: 800;
+      }
+
+      .controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+
+      .actions-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .add-btn {
+        width: var(--pill-height);
+        height: var(--pill-height);
+        min-width: var(--pill-height);
+        min-height: var(--pill-height);
+        padding: 0;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        line-height: 1;
+        border-radius: 50%;
+      }
+
+      select,
+      .text-input {
+        font: inherit;
+        font-weight: 500;
+        font-size: 1rem;
+        width: 100%;
+        height: var(--pill-height);
+        min-height: var(--pill-height);
+        line-height: calc(var(--pill-height) - 4px);
+        border-radius: 999px;
+      }
+
+      select {
+        padding: 0 2rem 0 1.25rem;
+        border: 2px solid #1a1a1a;
+        background-color: #fff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5 6 8 9.5 4.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 0.65rem;
+        color: #1a1a1a;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        text-align: left;
+      }
+
+      .text-input {
+        padding: 0 1.25rem;
+        border: 2px solid #1a1a1a;
+        background: #fff;
+        color: #1a1a1a;
+      }
+
+      .text-area {
+        font: inherit;
+        font-weight: 500;
+        font-size: 1rem;
+        width: 100%;
+        min-height: 6rem;
+        padding: 0.75rem 1.25rem;
+        border: 2px solid #1a1a1a;
+        border-radius: 1rem;
+        background: #fff;
+        color: #1a1a1a;
+        resize: vertical;
+        line-height: 1.4;
+      }
+
+      :where(button, select, input, textarea, dialog, [tabindex]):focus,
+      :where(button, select, input, textarea, dialog, [tabindex]):focus-visible {
+        outline: none;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      button {
+        font: inherit;
+        font-weight: 700;
+        font-size: 1rem;
+        height: var(--pill-height);
+        min-height: var(--pill-height);
+        padding: 0 1.5rem;
+        line-height: 1;
+        border: none;
+        border-radius: 999px;
+        background: #1a1a1a;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      button:hover {
+        background: #333;
+      }
+
+      .view-row-menu-btn,
+      .view-row-menu-action {
+        height: auto;
+        min-height: 0;
+        display: block;
+        border-radius: 0;
+      }
+
+      #result {
+        margin-top: 1.5rem;
+        min-height: 2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .add-dialog {
+        border: none;
+        border-radius: 1rem;
+        padding: 0;
+        max-width: calc(100vw - 2rem);
+        width: 20rem;
+        background: #ffffff;
+        color: #1a1a1a;
+        box-shadow: 0 1rem 2rem rgb(0 0 0 / 15%);
+      }
+
+      .add-dialog::backdrop {
+        background: rgb(0 0 0 / 35%);
+      }
+
+      .add-dialog-inner {
+        padding: 1.5rem;
+        text-align: left;
+      }
+
+      .add-dialog h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+        text-align: center;
+      }
+
+      .add-step-label {
+        margin: 0 0 1.25rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        text-align: center;
+        color: #555;
+      }
+
+      .add-step[hidden] {
+        display: none;
+      }
+
+      .add-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        border: none;
+        padding: 0;
+        margin-inline: 0;
+      }
+
+      .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-height: 7.5rem;
+        overflow-y: auto;
+        margin-bottom: 0.5rem;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .checkbox-item input {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        accent-color: #1a1a1a;
+        cursor: pointer;
+      }
+
+      .add-hint {
+        margin: 0;
+        font-size: 0.75rem;
+        color: #555;
+      }
+
+      .add-dialog-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+
+      .add-dialog-actions button {
+        flex: 1;
+      }
+
+      .add-dialog-cancel {
+        background: transparent;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+      }
+
+      .add-dialog-cancel:hover,
+      .add-dialog-back:hover {
+        background: #f5f5f5;
+      }
+
+      .add-dialog-back {
+        background: transparent;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+      }
+
+      .view-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 0 1rem;
+        background: transparent;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+      }
+
+      .view-btn:hover {
+        background: #f5f5f5;
+      }
+
+      .view-dialog {
+        border: none;
+        border-radius: 1rem;
+        padding: 0;
+        max-width: calc(100vw - 2rem);
+        width: min(52rem, calc(100vw - 2rem));
+        background: #ffffff;
+        color: #1a1a1a;
+        box-shadow: 0 1rem 2rem rgb(0 0 0 / 15%);
+      }
+
+      .view-dialog::backdrop {
+        background: rgb(0 0 0 / 35%);
+      }
+
+      .view-dialog-inner {
+        padding: 1.5rem;
+        text-align: left;
+      }
+
+      .view-dialog h2 {
+        margin: 0 0 1rem;
+        font-size: 1.125rem;
+        text-align: center;
+      }
+
+      .view-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .view-filters select {
+        min-width: 0;
+      }
+
+      .view-table-wrap {
+        border: 2px solid #1a1a1a;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .view-table-scroll {
+        max-height: min(24rem, 60vh);
+        overflow: auto;
+      }
+
+      .view-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+
+      .view-table th:nth-child(1),
+      .view-table td:nth-child(1) {
+        width: 5.5rem;
+        min-width: 5.5rem;
+        text-align: center;
+      }
+
+      .view-table th:nth-child(2),
+      .view-table td:nth-child(2) {
+        width: 16%;
+      }
+
+      .view-table th:nth-child(3),
+      .view-table td:nth-child(3) {
+        width: 16%;
+      }
+
+      .view-table th:nth-child(4),
+      .view-table td:nth-child(4) {
+        width: 14%;
+      }
+
+      .view-table th:nth-child(5),
+      .view-table td:nth-child(5) {
+        width: 28%;
+      }
+
+      .view-table td.notes-cell,
+      .view-table th.notes-head {
+        white-space: normal;
+        vertical-align: top;
+      }
+
+      .notes-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .view-table td.status-cell,
+      .view-table th.status-head {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+      }
+
+      .view-table td:not(.view-row-actions):not(.status-cell):not(.notes-cell),
+      .view-table th:not(.view-row-actions-head):not(.status-head):not(.notes-head) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 0.75rem;
+        height: 0.75rem;
+        vertical-align: middle;
+      }
+
+      .status-indicator.active {
+        border-radius: 50%;
+        background: #7ec99a;
+      }
+
+      .status-indicator.inactive {
+        border-radius: 0;
+        background: #c53030;
+      }
+
+      .status-indicator.complete {
+        border-radius: 50%;
+        background: #2d8a4e;
+      }
+
+      .view-table th,
+      .view-table td {
+        padding: 0.625rem 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #e3e3e3;
+        vertical-align: middle;
+      }
+
+      .view-table th.view-row-actions-head,
+      .view-table td.view-row-actions {
+        width: 3rem;
+        padding: 0.375rem;
+        text-align: center;
+        position: sticky;
+        right: 0;
+        background: #fff;
+        z-index: 1;
+        box-shadow: -4px 0 6px rgb(0 0 0 / 6%);
+      }
+
+      .view-table th.view-row-actions-head {
+        background: #f5f5f5;
+        z-index: 3;
+      }
+
+      .view-row-menu {
+        position: relative;
+        display: inline-flex;
+        justify-content: center;
+      }
+
+      .view-row-menu-btn {
+        width: 2rem;
+        height: 2rem;
+        min-height: 2rem;
+        padding: 0;
+        border: none;
+        border-radius: 0.375rem;
+        background: transparent;
+        color: #1a1a1a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .view-row-menu-btn:hover,
+      .view-row-menu-btn[aria-expanded="true"] {
+        background: #f5f5f5;
+      }
+
+      .view-row-menu-btn svg {
+        display: block;
+      }
+
+      .view-row-menu-panel {
+        display: none;
+        position: fixed;
+        min-width: 6.5rem;
+        background: #fff;
+        border: 2px solid #1a1a1a;
+        border-radius: 0.625rem;
+        overflow: hidden;
+        z-index: 10000;
+        box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+      }
+
+      .view-row-menu-panel.is-open {
+        display: block;
+      }
+
+      .view-row-menu-panel .view-row-menu-action {
+        display: block;
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: none;
+        border-radius: 0;
+        background: #fff;
+        color: #1a1a1a;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .view-row-menu-panel .view-row-menu-action:hover {
+        background: #f5f5f5;
+        color: #1a1a1a;
+      }
+
+      .view-row-menu-panel .view-row-menu-action + .view-row-menu-action {
+        border-top: 1px solid #e3e3e3;
+      }
+
+      .view-table th {
+        position: sticky;
+        top: 0;
+        background: #f5f5f5;
+        font-weight: 700;
+      }
+
+      .view-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .view-empty {
+        margin: 0;
+        padding: 1rem 0.75rem;
+        font-size: 0.875rem;
+        color: #555;
+      }
+
+      .view-dialog-close {
+        width: 100%;
+        margin-top: 1rem;
+        background: transparent;
+        color: #1a1a1a;
+        border: 2px solid #1a1a1a;
+      }
+
+      .view-dialog-close:hover {
+        background: #f5f5f5;
+      }
+
+      .auth-gate {
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .auth-denied {
+        margin: 1rem 0 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #8b1e1e;
+      }
+
+      .auth-denied[hidden] {
+        display: none !important;
+      }
+
+      .auth-denied[hidden] {
+        display: none !important;
+      }
+
+      #auth-sign-in {
+        width: 100%;
+      }
+
+      .sign-out-btn {
+        align-self: center;
+        display: inline-block;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0.25rem 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.4;
+        background: none;
+        border: none;
+        border-radius: 0;
+        color: #555;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      .sign-out-btn:hover {
+        background: none;
+        color: #1a1a1a;
+      }
+
+      @media (max-width: 40rem) and (orientation: portrait) {
+        .view-dialog {
+          width: 100vw;
+          max-width: 100vw;
+          height: 100dvh;
+          max-height: 100dvh;
+          margin: 0;
+          border-radius: 0;
+        }
+
+        .view-dialog-inner {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          min-height: 0;
+          padding: max(1rem, env(safe-area-inset-top))
+            max(1rem, env(safe-area-inset-right))
+            max(1rem, env(safe-area-inset-bottom))
+            max(1rem, env(safe-area-inset-left));
+          box-sizing: border-box;
+        }
+
+        .view-filters {
+          flex-shrink: 0;
+        }
+
+        .view-table-wrap {
+          flex: 1;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .view-table-scroll {
+          flex: 1;
+          min-height: 0;
+          max-height: none;
+          overflow: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .view-table {
+          table-layout: auto;
+          min-width: 36rem;
+        }
+
+        .view-table th:nth-child(1),
+        .view-table td:nth-child(1) {
+          width: auto;
+          min-width: 3rem;
+        }
+
+        .view-table th:nth-child(2),
+        .view-table td:nth-child(2),
+        .view-table th:nth-child(3),
+        .view-table td:nth-child(3),
+        .view-table th:nth-child(4),
+        .view-table td:nth-child(4) {
+          width: auto;
+          min-width: 5.5rem;
+        }
+
+        .view-table th:nth-child(5),
+        .view-table td:nth-child(5) {
+          width: auto;
+          min-width: 9rem;
+        }
+
+        .view-dialog-close {
+          flex-shrink: 0;
+          margin-top: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="auth-gate" class="auth-gate">
+      <h1 class="page-title">Places</h1>
+      <button type="button" id="auth-sign-in">Sign in with Google</button>
+      <p id="auth-denied" class="auth-denied" hidden>
+        Access Denied
+      </p>
+    </div>
+
+    <div id="app-content" hidden>
+    <main>
+      <h1 class="page-title">Places</h1>
+      <div class="controls">
+        <select id="area" aria-label="Area"></select>
+        <select id="category" aria-label="Category"></select>
+        <button type="button" id="pick">Select</button>
+        <div class="actions-row">
+          <button type="button" id="add-open" class="add-btn" aria-label="Add place">
+            +
+          </button>
+          <button type="button" id="view-all" class="view-btn">View all</button>
+        </div>
+        <button type="button" id="auth-sign-out" class="sign-out-btn" hidden>
+          Sign out
+        </button>
+      </div>
+      <p id="result" aria-live="polite"></p>
+    </main>
+
+    <dialog class="add-dialog" id="add-dialog" aria-labelledby="add-dialog-title">
+      <form class="add-dialog-inner" id="add-form">
+        <h2 id="add-dialog-title">Add place</h2>
+        <p class="add-step-label" id="add-step-label">Place name</p>
+
+        <section class="add-step" id="add-step-name" data-step="name" aria-labelledby="add-step-label">
+          <div class="add-field">
+            <input
+              class="text-input"
+              type="text"
+              id="add-place"
+              placeholder="Place name"
+              autocomplete="off"
+            />
+          </div>
+          <div class="add-dialog-actions">
+            <button type="button" class="add-dialog-cancel" id="add-cancel">
+              Cancel
+            </button>
+            <button type="button" id="add-next-name">Next</button>
+          </div>
+        </section>
+
+        <section class="add-step" id="add-step-area" data-step="area" hidden aria-labelledby="add-step-label">
+          <div class="add-field">
+            <div id="add-area-list" class="checkbox-group"></div>
+            <input
+              class="text-input"
+              type="text"
+              id="add-area-new"
+              placeholder="New areas (comma-separated)"
+              autocomplete="off"
+            />
+            <p class="add-hint">Check one or more, or type new areas above.</p>
+          </div>
+          <div class="add-dialog-actions">
+            <button type="button" class="add-dialog-back" data-back="name">
+              Back
+            </button>
+            <button type="button" id="add-next-area">Next</button>
+          </div>
+        </section>
+
+        <section class="add-step" id="add-step-category" data-step="category" hidden aria-labelledby="add-step-label">
+          <div class="add-field">
+            <div id="add-category-list" class="checkbox-group"></div>
+            <input
+              class="text-input"
+              type="text"
+              id="add-category-new"
+              placeholder="New categories (comma-separated)"
+              autocomplete="off"
+            />
+            <p class="add-hint">Check one or more, or type new categories above.</p>
+          </div>
+          <div class="add-dialog-actions">
+            <button type="button" class="add-dialog-back" data-back="area">
+              Back
+            </button>
+            <button type="button" id="add-next-category">Next</button>
+          </div>
+        </section>
+
+        <section class="add-step" id="add-step-notes" data-step="notes" hidden aria-labelledby="add-step-label">
+          <div class="add-field">
+            <textarea
+              class="text-area"
+              id="add-notes"
+              placeholder="Notes"
+              rows="4"
+            ></textarea>
+          </div>
+          <div class="add-dialog-actions">
+            <button type="button" class="add-dialog-back" data-back="category">
+              Back
+            </button>
+            <button type="submit" id="add-submit">Add</button>
+          </div>
+        </section>
+      </form>
+    </dialog>
+
+    <dialog class="view-dialog" id="view-dialog" aria-labelledby="view-dialog-title" tabindex="-1">
+      <div class="view-dialog-inner">
+        <h2 id="view-dialog-title">All places</h2>
+        <div class="view-filters">
+          <select id="view-filter-area" aria-label="Filter by area"></select>
+          <select id="view-filter-category" aria-label="Filter by category"></select>
+        </div>
+        <div class="view-table-wrap">
+          <div class="view-table-scroll">
+            <table class="view-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="status-head">Status</th>
+                  <th scope="col">Place</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Area</th>
+                  <th scope="col" class="notes-head">Notes</th>
+                  <th scope="col" class="view-row-actions-head"><span class="hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="view-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <button type="button" class="view-dialog-close" id="view-close">Close</button>
+        <div id="view-row-menu" class="view-row-menu-panel">
+          <button type="button" class="view-row-menu-action" id="view-row-mark-active" hidden>Mark active</button>
+          <button type="button" class="view-row-menu-action" id="view-row-mark-inactive" hidden>Mark inactive</button>
+          <button type="button" class="view-row-menu-action" id="view-row-mark-complete" hidden>Mark complete</button>
+          <button type="button" class="view-row-menu-action" id="view-row-edit">Edit</button>
+          <button type="button" class="view-row-menu-action" id="view-row-delete">Delete</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="add-dialog" id="delete-confirm-dialog" aria-labelledby="delete-confirm-title">
+      <div class="add-dialog-inner">
+        <h2 id="delete-confirm-title">Delete place?</h2>
+        <p class="add-step-label" id="delete-confirm-message"></p>
+        <div class="add-dialog-actions">
+          <button type="button" class="add-dialog-cancel" id="delete-confirm-no">No</button>
+          <button type="button" id="delete-confirm-yes">Yes</button>
+        </div>
+      </div>
+    </dialog>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabase/supabase-config.js"></script>
+    <script>
+      const STORAGE_KEY = "places-data";
+      const PLACE_STATUSES = ["active", "inactive", "complete"];
+      const DEFAULT_PLACE_STATUS = "active";
+      const EVERYWHERE_AREA = "Everywhere";
+      const BLANK_AREA = "";
+      const PLACEHOLDER_AREA = "-";
+      const MOVIE_CATEGORY = "movie";
+      const MOVIES_CATEGORY = "movies";
+      const LEGACY_EVERYWHERE_CATEGORY = "everywhere";
+
+      function normalizeCategory(value) {
+        return String(value ?? "").trim().toLowerCase();
+      }
+
+      function isBlankArea(area) {
+        return (area ?? BLANK_AREA) === BLANK_AREA;
+      }
+
+      function movieAreaNeedsMigration(area) {
+        return !isBlankArea(area);
+      }
+
+      function isMovieCategory(category) {
+        const normalized = normalizeCategory(category);
+        return normalized === MOVIE_CATEGORY || normalized === MOVIES_CATEGORY;
+      }
+
+      function displayAreaForRow(area, categoryKeys) {
+        if (categoryKeys.every(isMovieCategory)) {
+          return BLANK_AREA;
+        }
+        return area === PLACEHOLDER_AREA ? BLANK_AREA : area;
+      }
+
+      function areaForRow(row) {
+        if (isMovieCategory(row.category)) {
+          return BLANK_AREA;
+        }
+        return row.area ?? BLANK_AREA;
+      }
+
+      function movieRowsNeedMigration(rows) {
+        return rows.some(
+          (row) => isMovieCategory(row.category) && movieAreaNeedsMigration(row.area)
+        );
+      }
+
+      function normalizeMovieRows(rows) {
+        const byKey = new Map();
+
+        for (const row of rows) {
+          if (!row.name || !row.category) {
+            continue;
+          }
+
+          const area = areaForRow(row);
+          const key = `${row.name}\0${area}\0${row.category}`;
+          const normalized = { ...row, area };
+          const existing = byKey.get(key);
+
+          if (!existing) {
+            byKey.set(key, normalized);
+            continue;
+          }
+
+          byKey.set(key, {
+            ...existing,
+            status: preferredPlaceStatus(existing.status, normalized.status),
+            notes: existing.notes || normalized.notes || null,
+          });
+        }
+
+        return [...byKey.values()];
+      }
+
+      function migrateMoviePlacesInNamesByArea(data) {
+        if (!data || typeof data !== "object") {
+          return data;
+        }
+
+        const migrated = {};
+        let changed = false;
+
+        for (const [areaName, categories] of Object.entries(data)) {
+          if (!categories || typeof categories !== "object") {
+            continue;
+          }
+          for (const [category, places] of Object.entries(categories)) {
+            if (!Array.isArray(places)) {
+              continue;
+            }
+
+            const targetArea = isMovieCategory(category) ? BLANK_AREA : areaName;
+            if (isMovieCategory(category) && movieAreaNeedsMigration(areaName)) {
+              changed = true;
+            }
+
+            if (!migrated[targetArea]) {
+              migrated[targetArea] = {};
+            }
+            if (!migrated[targetArea][category]) {
+              migrated[targetArea][category] = [];
+            }
+
+            for (const place of places) {
+              if (place && !migrated[targetArea][category].includes(place)) {
+                migrated[targetArea][category].push(place);
+              }
+            }
+          }
+        }
+
+        return changed ? migrated : data;
+      }
+
+      async function persistMoviePlaceMigration(rows) {
+        if (!supabaseClient) {
+          return;
+        }
+
+        const movieRows = rows.filter((row) => isMovieCategory(row.category));
+        if (movieRows.length === 0) {
+          return;
+        }
+
+        const blankByKey = new Map();
+        for (const row of movieRows) {
+          if (!isBlankArea(row.area)) {
+            continue;
+          }
+          const key = `${row.name}\0${normalizeCategory(row.category)}`;
+          if (!blankByKey.has(key)) {
+            blankByKey.set(key, row);
+          }
+        }
+
+        const staleByKey = new Map();
+        for (const row of movieRows) {
+          if (!movieAreaNeedsMigration(row.area)) {
+            continue;
+          }
+          const key = `${row.name}\0${normalizeCategory(row.category)}`;
+          if (!staleByKey.has(key)) {
+            staleByKey.set(key, []);
+          }
+          staleByKey.get(key).push(row);
+        }
+
+        for (const [key, staleRows] of staleByKey.entries()) {
+          if (blankByKey.has(key)) {
+            for (const row of staleRows) {
+              const { error } = await supabaseClient
+                .from("places")
+                .delete()
+                .eq("name", row.name)
+                .eq("area", row.area)
+                .eq("category", row.category);
+              if (error) {
+                throw error;
+              }
+            }
+            continue;
+          }
+
+          staleRows.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+          for (let index = 1; index < staleRows.length; index += 1) {
+            const row = staleRows[index];
+            const { error } = await supabaseClient
+              .from("places")
+              .delete()
+              .eq("name", row.name)
+              .eq("area", row.area)
+              .eq("category", row.category);
+            if (error) {
+              throw error;
+            }
+          }
+
+          const keeper = staleRows[0];
+          const { error } = await supabaseClient
+            .from("places")
+            .update({ area: BLANK_AREA })
+            .eq("name", keeper.name)
+            .eq("area", keeper.area)
+            .eq("category", keeper.category);
+          if (error) {
+            throw error;
+          }
+        }
+      }
+
+      function effectiveAreasForCategory(areaNames, categoryName) {
+        if (isMovieCategory(categoryName)) {
+          return [BLANK_AREA];
+        }
+        return areaNames;
+      }
+
+      function buildPlaceRows(areaNames, categoryNames, placeName, notes = "") {
+        const rows = [];
+        for (const category of categoryNames) {
+          for (const area of effectiveAreasForCategory(areaNames, category)) {
+            rows.push({
+              name: placeName,
+              area,
+              category,
+              status: DEFAULT_PLACE_STATUS,
+              notes: notes || null,
+            });
+          }
+        }
+        return rows;
+      }
+
+      async function deleteStaleMovieAreas(placeName, categoryName) {
+        if (!supabaseClient || !isMovieCategory(categoryName)) {
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("places")
+          .delete()
+          .eq("name", placeName)
+          .eq("category", categoryName)
+          .neq("area", BLANK_AREA);
+
+        if (error) {
+          throw error;
+        }
+      }
+
+      function removeMoviePlaceFromStaleAreas(placeName, categoryName) {
+        if (!isMovieCategory(categoryName)) {
+          return;
+        }
+
+        const areasToClear = new Set([...getAreas(), EVERYWHERE_AREA, PLACEHOLDER_AREA]);
+        for (const areaName of areasToClear) {
+          if (isBlankArea(areaName)) {
+            continue;
+          }
+          const places = namesByArea[areaName]?.[categoryName];
+          if (!places) {
+            continue;
+          }
+          const index = places.indexOf(placeName);
+          if (index !== -1) {
+            places.splice(index, 1);
+          }
+          clearPlaceStatus(areaName, categoryName, placeName);
+          clearPlaceNotes(areaName, categoryName, placeName);
+        }
+      }
+      const supabaseConfig = window.PLACES_SUPABASE;
+      const ALLOWED_EMAILS = (() => {
+        if (Array.isArray(supabaseConfig?.allowedEmails) && supabaseConfig.allowedEmails.length) {
+          return supabaseConfig.allowedEmails.map((email) => email.trim().toLowerCase()).filter(Boolean);
+        }
+        if (supabaseConfig?.allowedEmail) {
+          return [supabaseConfig.allowedEmail.trim().toLowerCase()];
+        }
+        return ["zack.dinh@gmail.com", "abbyherold@gmail.com"];
+      })();
+      const authRequired = Boolean(
+        supabaseConfig?.url &&
+          supabaseConfig?.anonKey &&
+          supabaseConfig.anonKey !== "YOUR_ANON_KEY_FROM_SUPABASE_DASHBOARD"
+      );
+      const supabaseClient = authRequired
+        ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey, {
+            auth: {
+              persistSession: true,
+              detectSessionInUrl: true,
+              flowType: "pkce",
+            },
+          })
+        : null;
+
+      const authGate = document.getElementById("auth-gate");
+      const appContent = document.getElementById("app-content");
+      const authDenied = document.getElementById("auth-denied");
+      const authSignIn = document.getElementById("auth-sign-in");
+      const authSignOut = document.getElementById("auth-sign-out");
+      const AUTH_ATTEMPT_KEY = "places-auth-attempt";
+      let signingOut = false;
+      let accessDenied = false;
+      let accessDeniedTimer = null;
+
+      function isOAuthCallback() {
+        return new URLSearchParams(window.location.search).has("code");
+      }
+
+      if (!isOAuthCallback()) {
+        sessionStorage.removeItem(AUTH_ATTEMPT_KEY);
+      }
+
+      authDenied.hidden = true;
+
+      function clearAccessDeniedTimer() {
+        if (accessDeniedTimer) {
+          clearTimeout(accessDeniedTimer);
+          accessDeniedTimer = null;
+        }
+      }
+
+      function showAccessDeniedMessage() {
+        clearAccessDeniedTimer();
+        accessDenied = true;
+        authDenied.textContent = "Access Denied";
+        authDenied.hidden = false;
+        accessDeniedTimer = setTimeout(() => {
+          accessDenied = false;
+          authDenied.hidden = true;
+          accessDeniedTimer = null;
+        }, 3000);
+      }
+
+      function clearAuthAttempt() {
+        sessionStorage.removeItem(AUTH_ATTEMPT_KEY);
+      }
+
+      function hasAuthAttempt() {
+        return sessionStorage.getItem(AUTH_ATTEMPT_KEY) === "1";
+      }
+
+      function shouldShowAccessDenied(event) {
+        return hasAuthAttempt() && (event === "SIGNED_IN" || isOAuthCallback());
+      }
+
+      function cleanOAuthUrl() {
+        if (!isOAuthCallback()) {
+          return;
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      function rejectUnauthorizedSession(session, { showDenied = false } = {}) {
+        if (showDenied) {
+          showAuthGate({ denied: true });
+        } else {
+          clearAccessDeniedTimer();
+          accessDenied = false;
+          authDenied.hidden = true;
+          showAuthGate();
+        }
+        return supabaseClient.auth.signOut({ scope: "local" }).then(() => {
+          cleanOAuthUrl();
+          clearAuthAttempt();
+        });
+      }
+
+      function getSessionEmail(user) {
+        return (user?.email || user?.user_metadata?.email || "").trim().toLowerCase();
+      }
+
+      function isAllowedEmail(userOrEmail) {
+        const email =
+          typeof userOrEmail === "string"
+            ? userOrEmail.trim().toLowerCase()
+            : getSessionEmail(userOrEmail);
+        return ALLOWED_EMAILS.includes(email);
+      }
+
+      function showAuthGate({ denied = false } = {}) {
+        if (denied) {
+          showAccessDeniedMessage();
+        } else if (!accessDenied) {
+          authDenied.hidden = true;
+        }
+        authGate.hidden = false;
+        appContent.hidden = true;
+        if (authSignOut) {
+          authSignOut.hidden = true;
+        }
+      }
+
+      function showApp() {
+        clearAccessDeniedTimer();
+        clearAuthAttempt();
+        accessDenied = false;
+        authDenied.hidden = true;
+        authGate.hidden = true;
+        appContent.hidden = false;
+        if (authSignOut) {
+          authSignOut.hidden = false;
+        }
+      }
+
+      async function onAuthenticated() {
+        cleanOAuthUrl();
+        showApp();
+        await bootstrapAppData();
+      }
+
+      function isLocalDevHost() {
+        const host = window.location.hostname;
+        return host === "localhost" || host === "127.0.0.1";
+      }
+
+      function getOAuthRedirectUrl() {
+        if (window.location.protocol === "file:") {
+          return null;
+        }
+
+        const configured = supabaseConfig?.localRedirectUrl?.trim();
+        if (configured && isLocalDevHost()) {
+          return configured.split("#")[0].split("?")[0];
+        }
+
+        return `${window.location.origin}${window.location.pathname}`
+          .split("#")[0]
+          .split("?")[0];
+      }
+
+      async function signInWithGoogle() {
+        if (!supabaseClient) {
+          return;
+        }
+        accessDenied = false;
+        clearAccessDeniedTimer();
+        authDenied.hidden = true;
+        const redirectTo = getOAuthRedirectUrl();
+        if (!redirectTo) {
+          authDenied.textContent =
+            "Open places.html via a local server (for example http://127.0.0.1:3000/places.html), not as a file.";
+          authDenied.hidden = false;
+          return;
+        }
+        sessionStorage.setItem(AUTH_ATTEMPT_KEY, "1");
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo,
+            queryParams: { prompt: "select_account" },
+          },
+        });
+        if (error) {
+          console.error(error);
+          clearAuthAttempt();
+          authDenied.textContent = "Could not start Google sign-in.";
+          authDenied.hidden = false;
+        }
+      }
+
+      async function signOut(event) {
+        event?.preventDefault();
+        event?.stopPropagation();
+        if (!supabaseClient) {
+          showAuthGate();
+          return;
+        }
+
+        signingOut = true;
+        clearAuthAttempt();
+        resetAppData();
+        showAuthGate();
+
+        try {
+          const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+          if (error) {
+            console.error(error);
+          }
+        } catch (error) {
+          console.error(error);
+        } finally {
+          signingOut = false;
+        }
+      }
+
+      authSignIn?.addEventListener("click", signInWithGoogle);
+      authSignOut?.addEventListener("click", signOut);
+
+      const viewRowMenu = document.getElementById("view-row-menu");
+      const viewRowEdit = document.getElementById("view-row-edit");
+      const viewRowDelete = document.getElementById("view-row-delete");
+      const viewRowMarkActive = document.getElementById("view-row-mark-active");
+      const viewRowMarkInactive = document.getElementById("view-row-mark-inactive");
+      const viewRowMarkComplete = document.getElementById("view-row-mark-complete");
+      const viewRowStatusButtons = [
+        { el: viewRowMarkActive, status: "active" },
+        { el: viewRowMarkInactive, status: "inactive" },
+        { el: viewRowMarkComplete, status: "complete" },
+      ].filter(({ el }) => el);
+      const deleteConfirmDialog = document.getElementById("delete-confirm-dialog");
+      const deleteConfirmMessage = document.getElementById("delete-confirm-message");
+      const deleteConfirmYes = document.getElementById("delete-confirm-yes");
+      const deleteConfirmNo = document.getElementById("delete-confirm-no");
+      let pendingDelete = null;
+      const addDialogTitle = document.getElementById("add-dialog-title");
+      const addSubmitBtn = document.getElementById("add-submit");
+      let editPlace = null;
+      const viewFilterArea = document.getElementById("view-filter-area");
+      const viewFilterCategory = document.getElementById("view-filter-category");
+      let activeMenuButton = null;
+      let namesByArea;
+      let bootstrapPromise = null;
+      let placeStatus = {};
+      let placeNotes = {};
+
+      function placeStatusKey(area, category, name) {
+        return `${area}\0${category}\0${name}`;
+      }
+
+      function normalizePlaceStatus(value) {
+        return PLACE_STATUSES.includes(value) ? value : DEFAULT_PLACE_STATUS;
+      }
+
+      function placeStatusFromRow(row) {
+        if (row.status) {
+          return normalizePlaceStatus(row.status);
+        }
+        return row.active === false ? "inactive" : DEFAULT_PLACE_STATUS;
+      }
+
+      function preferredPlaceStatus(left, right) {
+        const order = { active: 0, complete: 1, inactive: 2 };
+        const leftStatus = normalizePlaceStatus(left);
+        const rightStatus = normalizePlaceStatus(right);
+        return order[leftStatus] <= order[rightStatus] ? leftStatus : rightStatus;
+      }
+
+      function aggregatePlaceStatus(statuses) {
+        const normalized = statuses.map(normalizePlaceStatus);
+        if (normalized.every((status) => status === normalized[0])) {
+          return normalized[0];
+        }
+        if (normalized.includes("inactive")) {
+          return "inactive";
+        }
+        if (normalized.includes("complete")) {
+          return "complete";
+        }
+        return DEFAULT_PLACE_STATUS;
+      }
+
+      function formatPlaceStatus(status) {
+        return normalizePlaceStatus(status).replace(/^./, (char) => char.toUpperCase());
+      }
+
+      function placeRowForDb(row) {
+        const status = normalizePlaceStatus(row.status);
+        return {
+          ...row,
+          status,
+          active: status === "active",
+        };
+      }
+
+      function isPlaceActive(area, category, name) {
+        return getPlaceStatus(area, category, name) === "active";
+      }
+
+      function isPlacePickable(area, category, name) {
+        const status = getPlaceStatus(area, category, name);
+        return status === "active" || status === "complete";
+      }
+
+      function getPlaceStatus(area, category, name) {
+        return normalizePlaceStatus(placeStatus[placeStatusKey(area, category, name)]);
+      }
+
+      function setPlaceStatus(area, category, name, status) {
+        placeStatus[placeStatusKey(area, category, name)] = normalizePlaceStatus(status);
+      }
+
+      function getPlaceNotes(area, category, name) {
+        return placeNotes[placeStatusKey(area, category, name)] ?? "";
+      }
+
+      function setPlaceNotes(area, category, name, notes) {
+        const key = placeStatusKey(area, category, name);
+        if (notes) {
+          placeNotes[key] = notes;
+        } else {
+          delete placeNotes[key];
+        }
+      }
+
+      function clearPlaceNotes(area, category, name) {
+        delete placeNotes[placeStatusKey(area, category, name)];
+      }
+
+      function clearPlaceStatus(area, category, name) {
+        delete placeStatus[placeStatusKey(area, category, name)];
+      }
+
+      function resetPlaceStatus() {
+        placeStatus = {};
+        placeNotes = {};
+      }
+
+      function createStatusIndicator(status) {
+        const normalized = normalizePlaceStatus(status);
+        const indicator = document.createElement("span");
+        indicator.className = `status-indicator ${normalized}`;
+        const label = formatPlaceStatus(normalized);
+        indicator.setAttribute("aria-label", label);
+        indicator.title = label;
+        return indicator;
+      }
+
+      async function bootstrapAppData() {
+        if (!bootstrapPromise) {
+          bootstrapPromise = (async () => {
+            namesByArea = await loadData();
+            populateMainDropdowns();
+          })().catch((error) => {
+            bootstrapPromise = null;
+            console.error(error);
+            namesByArea = loadLocalData();
+            populateMainDropdowns();
+          });
+        }
+        return bootstrapPromise;
+      }
+
+      function resetAppData() {
+        bootstrapPromise = null;
+        namesByArea = undefined;
+        resetPlaceStatus();
+      }
+
+      const areaSelect = document.getElementById("area");
+      const categorySelect = document.getElementById("category");
+      const addDialog = document.getElementById("add-dialog");
+      const addForm = document.getElementById("add-form");
+      const addAreaList = document.getElementById("add-area-list");
+      const addCategoryList = document.getElementById("add-category-list");
+      const addAreaNew = document.getElementById("add-area-new");
+      const addCategoryNew = document.getElementById("add-category-new");
+      const addPlaceInput = document.getElementById("add-place");
+      const addNotesInput = document.getElementById("add-notes");
+      const addStepLabel = document.getElementById("add-step-label");
+      const addSteps = {
+        area: document.getElementById("add-step-area"),
+        category: document.getElementById("add-step-category"),
+        name: document.getElementById("add-step-name"),
+        notes: document.getElementById("add-step-notes"),
+      };
+
+      const addWizard = {
+        areas: [],
+        categories: [],
+        notes: "",
+      };
+
+      const addStepTitles = {
+        name: "Place name",
+        area: "Area",
+        category: "Category",
+        notes: "Notes",
+      };
+
+      function emptyPlacesData() {
+        return { [EVERYWHERE_AREA]: {} };
+      }
+
+      function rowsToNamesByArea(rows) {
+        resetPlaceStatus();
+        const data = {};
+        for (const row of rows) {
+          const area = areaForRow(row);
+          setPlaceStatus(area, row.category, row.name, placeStatusFromRow(row));
+          if (row.notes) {
+            setPlaceNotes(area, row.category, row.name, row.notes);
+          }
+          if (!(area in data)) {
+            data[area] = {};
+          }
+          if (!data[area][row.category]) {
+            data[area][row.category] = [];
+          }
+          if (!data[area][row.category].includes(row.name)) {
+            data[area][row.category].push(row.name);
+          }
+        }
+        return data;
+      }
+
+      function rowsFromNamesByArea(data) {
+        const rows = [];
+        for (const [area, categories] of Object.entries(data)) {
+          if (!categories || typeof categories !== "object") {
+            continue;
+          }
+          for (const [category, places] of Object.entries(categories)) {
+            if (!Array.isArray(places)) {
+              continue;
+            }
+            for (const name of places) {
+              if (name) {
+                rows.push({
+                  name,
+                  area,
+                  category,
+                  status: getPlaceStatus(area, category, name),
+                  notes: getPlaceNotes(area, category, name) || null,
+                });
+              }
+            }
+          }
+        }
+        return rows;
+      }
+
+      function loadLocalData() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored) {
+            let data = JSON.parse(stored);
+            const migrated = migrateMoviePlacesInNamesByArea(data);
+            if (migrated !== data) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+              data = migrated;
+            }
+            return normalizeData(data);
+          }
+        } catch {
+          /* ignore invalid cache */
+        }
+        return emptyPlacesData();
+      }
+
+      async function fetchPlacesRows() {
+        let { data, error } = await supabaseClient
+          .from("places")
+          .select("id, name, area, category, status, active, notes");
+
+        if (error) {
+          const retry = await supabaseClient.from("places").select("id, name, area, category, active, notes");
+          data =
+            retry.data?.map((row) => ({
+              ...row,
+              status: placeStatusFromRow(row),
+              notes: row.notes ?? null,
+            })) ?? null;
+          error = retry.error;
+        } else if (data) {
+          data = data.map((row) => ({
+            ...row,
+            status: placeStatusFromRow(row),
+          }));
+        }
+
+        return { data, error };
+      }
+
+      async function loadData() {
+        if (!supabaseClient) {
+          return loadLocalData();
+        }
+
+        let { data, error } = await fetchPlacesRows();
+
+        if (error) {
+          console.error("Supabase read failed:", error);
+          return loadLocalData();
+        }
+
+        if (data && data.length > 0) {
+          if (movieRowsNeedMigration(data)) {
+            try {
+              await persistMoviePlaceMigration(data);
+              const refreshed = await fetchPlacesRows();
+              if (!refreshed.error && refreshed.data) {
+                data = refreshed.data;
+              }
+            } catch (migrationError) {
+              console.error("Movie area migration failed:", migrationError);
+              data = normalizeMovieRows(data);
+            }
+          }
+          return normalizeData(rowsToNamesByArea(normalizeMovieRows(data)));
+        }
+
+        const local = loadLocalData();
+        const localRows = rowsFromNamesByArea(local);
+        const hasLocalPlaces = localRows.some((row) => row.name && row.category);
+
+        if (hasLocalPlaces) {
+          const { error: insertError } = await supabaseClient
+            .from("places")
+            .upsert(localRows.map(placeRowForDb), {
+            onConflict: "name,area,category",
+          });
+          if (insertError) {
+            console.error("Supabase migrate from local cache failed:", insertError);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+          return normalizeData(local);
+        }
+
+        return emptyPlacesData();
+      }
+
+      async function persistAdds(areaNames, categoryNames, placeName, notes = "") {
+        for (const category of categoryNames) {
+          if (isMovieCategory(category)) {
+            await deleteStaleMovieAreas(placeName, category);
+          }
+        }
+
+        const rows = buildPlaceRows(areaNames, categoryNames, placeName, notes);
+
+        if (!supabaseClient) {
+          for (const row of rows) {
+            setPlaceNotes(row.area, row.category, placeName, notes);
+          }
+          return;
+        }
+
+        for (const row of rows) {
+          setPlaceStatus(row.area, row.category, placeName, DEFAULT_PLACE_STATUS);
+          setPlaceNotes(row.area, row.category, placeName, notes);
+        }
+
+        const { error } = await supabaseClient.from("places").upsert(rows.map(placeRowForDb), {
+          onConflict: "name,area,category",
+        });
+        if (error) {
+          throw error;
+        }
+      }
+
+      async function persistSetStatus(area, place, categoryKeys, status) {
+        const normalized = normalizePlaceStatus(status);
+        for (const category of categoryKeys) {
+          setPlaceStatus(area, category, place, normalized);
+        }
+
+        if (!supabaseClient) {
+          return;
+        }
+
+        for (const category of categoryKeys) {
+          const payload = {
+            status: normalized,
+            active: normalized === "active",
+          };
+          const { error } = await supabaseClient
+            .from("places")
+            .update(payload)
+            .eq("name", place)
+            .eq("area", area)
+            .eq("category", category);
+
+          if (error) {
+            throw error;
+          }
+        }
+      }
+
+      async function persistDelete(area, place, categoryKeys) {
+        if (!supabaseClient) {
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("places")
+          .delete()
+          .eq("name", place)
+          .eq("area", area)
+          .in("category", categoryKeys);
+
+        if (error) {
+          throw error;
+        }
+      }
+
+      async function persistDeleteAllInArea(area, place) {
+        if (!supabaseClient) {
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("places")
+          .delete()
+          .eq("name", place)
+          .eq("area", area);
+
+        if (error) {
+          throw error;
+        }
+      }
+
+      function showError(message) {
+        document.getElementById("result").textContent = message;
+      }
+
+      function normalizeData(data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          return emptyPlacesData();
+        }
+
+        const categories = new Set();
+        for (const area of Object.values(data)) {
+          if (!area || typeof area !== "object" || Array.isArray(area)) {
+            continue;
+          }
+          for (const category of Object.keys(area)) {
+            if (category !== LEGACY_EVERYWHERE_CATEGORY) {
+              categories.add(category);
+            }
+          }
+        }
+
+        if (categories.size === 0) {
+          return emptyPlacesData();
+        }
+
+        const categoryList = [...categories].sort((a, b) => a.localeCompare(b));
+
+        if (!data[EVERYWHERE_AREA] || typeof data[EVERYWHERE_AREA] !== "object") {
+          data[EVERYWHERE_AREA] = {};
+        }
+
+        for (const [areaName, areaData] of Object.entries(data)) {
+          if (!areaData || typeof areaData !== "object" || Array.isArray(areaData)) {
+            delete data[areaName];
+            continue;
+          }
+
+          const legacyPlaces = areaData[LEGACY_EVERYWHERE_CATEGORY] ?? [];
+          for (const place of legacyPlaces) {
+            for (const category of categoryList) {
+              if (!data[EVERYWHERE_AREA][category]) {
+                data[EVERYWHERE_AREA][category] = [];
+              }
+              if (!data[EVERYWHERE_AREA][category].includes(place)) {
+                data[EVERYWHERE_AREA][category].push(place);
+              }
+            }
+          }
+          delete areaData[LEGACY_EVERYWHERE_CATEGORY];
+        }
+
+        for (const area of Object.keys(data)) {
+          if (!data[area] || typeof data[area] !== "object") {
+            data[area] = {};
+          }
+          for (const category of categoryList) {
+            if (!Array.isArray(data[area][category])) {
+              data[area][category] = [];
+            }
+            data[area][category].sort((a, b) => a.localeCompare(b));
+          }
+        }
+
+        return data;
+      }
+
+      function formatLabel(value) {
+        if (!value) {
+          return "";
+        }
+        return value.charAt(0).toUpperCase() + value.slice(1);
+      }
+
+      function getAreas() {
+        const areas = Object.keys(namesByArea)
+          .filter((area) => area !== PLACEHOLDER_AREA)
+          .sort((a, b) => a.localeCompare(b));
+        const everywhereIndex = areas.indexOf(EVERYWHERE_AREA);
+        if (everywhereIndex > 0) {
+          areas.splice(everywhereIndex, 1);
+          areas.unshift(EVERYWHERE_AREA);
+        }
+        return areas;
+      }
+
+      function getAllCategories() {
+        const categories = new Set();
+        for (const area of Object.values(namesByArea)) {
+          for (const category of Object.keys(area)) {
+            categories.add(category);
+          }
+        }
+        return [...categories].sort((a, b) => a.localeCompare(b));
+      }
+
+      function parseList(value) {
+        return value
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+
+      function getCheckedValues(container) {
+        return [...container.querySelectorAll('input[type="checkbox"]:checked')].map(
+          (input) => input.value
+        );
+      }
+
+      function renderCheckboxGroup(container, values, groupName, { format = formatLabel } = {}) {
+        const checked = new Set(getCheckedValues(container));
+        container.innerHTML = "";
+
+        if (values.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "add-hint";
+          empty.textContent = "None yet — add below.";
+          container.appendChild(empty);
+          return;
+        }
+
+        for (const value of values) {
+          const label = document.createElement("label");
+          label.className = "checkbox-item";
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.name = groupName;
+          input.value = value;
+          input.checked = checked.has(value);
+
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(format(value)));
+          container.appendChild(label);
+        }
+      }
+
+      function fillSelect(select, values, { labels = {} } = {}) {
+        const previous = select.value;
+        select.innerHTML = "";
+
+        for (const value of values) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = labels[value] ?? formatLabel(value);
+          select.appendChild(option);
+        }
+
+        if (values.includes(previous)) {
+          select.value = previous;
+        } else if (values.length > 0) {
+          select.value = values[0];
+        }
+      }
+
+      function populateCategoryDropdown() {
+        fillSelect(categorySelect, getAllCategories());
+      }
+
+      function getAreasForSelect(category) {
+        const areas = getAreas();
+        if (isMovieCategory(category)) {
+          return [BLANK_AREA];
+        }
+        return areas.filter((area) => !isBlankArea(area) && area !== PLACEHOLDER_AREA);
+      }
+
+      function syncAreaForCategory() {
+        if (isMovieCategory(categorySelect.value)) {
+          areaSelect.value = BLANK_AREA;
+          areaSelect.disabled = true;
+          return;
+        }
+
+        areaSelect.disabled = false;
+        if (areaSelect.value === BLANK_AREA || areaSelect.value === PLACEHOLDER_AREA) {
+          const areas = getAreasForSelect(categorySelect.value);
+          if (areas.length > 0) {
+            areaSelect.value = areas[0];
+          }
+        }
+      }
+
+      function populateMainDropdowns() {
+        fillSelect(areaSelect, getAreasForSelect(categorySelect.value));
+        populateCategoryDropdown();
+        syncAreaForCategory();
+      }
+
+      function resolveAreasForAdd() {
+        const areas = [
+          ...getCheckedValues(addAreaList),
+          ...parseList(addAreaNew.value),
+        ];
+        return [...new Set(areas)];
+      }
+
+      function resolveCategoriesForAdd() {
+        const categories = [
+          ...getCheckedValues(addCategoryList),
+          ...parseList(addCategoryNew.value).map(normalizeCategory),
+        ].filter(Boolean);
+        return [...new Set(categories)];
+      }
+
+      function populateAddAreaCheckboxes() {
+        renderCheckboxGroup(addAreaList, getAreas(), "add-area");
+      }
+
+      function populateAddCategoryCheckboxes() {
+        renderCheckboxGroup(addCategoryList, getAllCategories(), "add-category");
+      }
+
+      function showAddStep(step) {
+        for (const [key, panel] of Object.entries(addSteps)) {
+          panel.hidden = key !== step;
+        }
+        addStepLabel.textContent = addStepTitles[step];
+      }
+
+      function getAddStep() {
+        for (const [key, panel] of Object.entries(addSteps)) {
+          if (!panel.hidden) {
+            return key;
+          }
+        }
+        return "name";
+      }
+
+      function precheckAddCheckbox(container, value) {
+        if (typeof CSS !== "undefined" && CSS.escape) {
+          const input = container.querySelector(`input[value="${CSS.escape(value)}"]`);
+          if (input) {
+            input.checked = true;
+          }
+          return;
+        }
+        for (const input of container.querySelectorAll('input[type="checkbox"]')) {
+          if (input.value === value) {
+            input.checked = true;
+          }
+        }
+      }
+
+      function setAddDialogMode(mode) {
+        const isEdit = mode === "edit";
+        addDialogTitle.textContent = isEdit ? "Edit place" : "Add place";
+        addSubmitBtn.textContent = isEdit ? "Save" : "Add";
+      }
+
+      function openAddDialog() {
+        editPlace = null;
+        addForm.reset();
+        addWizard.areas = [];
+        addWizard.categories = [];
+        addWizard.notes = "";
+        setAddDialogMode("add");
+        showAddStep("name");
+        addDialog.showModal();
+        addPlaceInput.focus();
+      }
+
+      function openEditDialog(place, area, categoryKeys) {
+        editPlace = { place, area, categoryKeys: [...categoryKeys] };
+        addForm.reset();
+        addWizard.areas = [area];
+        addWizard.categories = [...categoryKeys];
+        addWizard.notes = getPlaceNotes(area, categoryKeys[0], place);
+        addPlaceInput.value = place;
+        addNotesInput.value = addWizard.notes;
+        setAddDialogMode("edit");
+        showAddStep("name");
+        addDialog.showModal();
+        addPlaceInput.focus();
+      }
+
+      function goToAreaStep() {
+        const placeName = addPlaceInput.value.trim();
+        if (!placeName) {
+          addPlaceInput.focus();
+          return;
+        }
+
+        populateAddAreaCheckboxes();
+        const areasToPrecheck =
+          addWizard.areas.length > 0 ? addWizard.areas : [areaSelect.value];
+        for (const area of areasToPrecheck) {
+          precheckAddCheckbox(addAreaList, area);
+        }
+        showAddStep("area");
+        addAreaNew.focus();
+      }
+
+      function goToCategoryStep() {
+        addWizard.areas = resolveAreasForAdd();
+        populateAddCategoryCheckboxes();
+        const categoriesToPrecheck = editPlace?.categoryKeys ?? [categorySelect.value];
+        for (const category of categoriesToPrecheck) {
+          if (category) {
+            precheckAddCheckbox(addCategoryList, category);
+          }
+        }
+        showAddStep("category");
+        addCategoryNew.focus();
+      }
+
+      function goToNotesStep() {
+        const categoryNames = resolveCategoriesForAdd();
+        if (categoryNames.length === 0) {
+          addCategoryNew.focus();
+          return;
+        }
+
+        const areaNames = resolveAreasForAdd();
+        const needsArea = categoryNames.some((category) => !isMovieCategory(category));
+        if (needsArea && areaNames.length === 0) {
+          showAddStep("area");
+          addAreaNew.focus();
+          return;
+        }
+
+        addWizard.categories = categoryNames;
+        addWizard.areas = needsArea ? areaNames : [];
+
+        if (!needsArea) {
+          for (const input of addAreaList.querySelectorAll('input[type="checkbox"]')) {
+            input.checked = false;
+          }
+          addAreaNew.value = "";
+        }
+
+        showAddStep("notes");
+        addNotesInput.focus();
+      }
+
+      function closeAddDialog() {
+        editPlace = null;
+        setAddDialogMode("add");
+        addDialog.close();
+      }
+
+      function removePlaceFromArea(placeName, areaName) {
+        for (const category of getAllCategories()) {
+          const places = namesByArea[areaName]?.[category];
+          if (!places) {
+            continue;
+          }
+          const index = places.indexOf(placeName);
+          if (index !== -1) {
+            places.splice(index, 1);
+          }
+          clearPlaceStatus(areaName, category, placeName);
+          clearPlaceNotes(areaName, category, placeName);
+        }
+      }
+
+      function addPlaceToData(areaName, categoryName, placeName) {
+        if (!namesByArea[areaName]) {
+          namesByArea[areaName] = {};
+        }
+        if (!namesByArea[areaName][categoryName]) {
+          namesByArea[areaName][categoryName] = [];
+        }
+
+        const places = namesByArea[areaName][categoryName];
+        if (!places.includes(placeName)) {
+          places.push(placeName);
+          places.sort((a, b) => a.localeCompare(b));
+        }
+        setPlaceStatus(areaName, categoryName, placeName, DEFAULT_PLACE_STATUS);
+      }
+
+      function setPlaceNotesForAll(areaNames, categoryNames, placeName, notes) {
+        for (const categoryName of categoryNames) {
+          for (const areaName of effectiveAreasForCategory(areaNames, categoryName)) {
+            setPlaceNotes(areaName, categoryName, placeName, notes);
+          }
+        }
+      }
+
+      function getPickPool(area, category) {
+        if (isMovieCategory(category)) {
+          return (namesByArea[BLANK_AREA]?.[category] ?? []).filter((name) =>
+            isPlacePickable(BLANK_AREA, category, name)
+          );
+        }
+
+        if (area === EVERYWHERE_AREA) {
+          return (namesByArea[EVERYWHERE_AREA]?.[category] ?? []).filter((name) =>
+            isPlacePickable(EVERYWHERE_AREA, category, name)
+          );
+        }
+
+        const pool = new Set();
+        for (const name of namesByArea[area]?.[category] ?? []) {
+          if (isPlacePickable(area, category, name)) {
+            pool.add(name);
+          }
+        }
+        for (const name of namesByArea[EVERYWHERE_AREA]?.[category] ?? []) {
+          if (isPlacePickable(EVERYWHERE_AREA, category, name)) {
+            pool.add(name);
+          }
+        }
+        return [...pool];
+      }
+
+      function getAllPlaceRows() {
+        const grouped = new Map();
+
+        for (const area of getAreas()) {
+          for (const category of getAllCategories()) {
+            const places = namesByArea[area]?.[category] ?? [];
+            for (const place of places) {
+              const key = `${area}\0${place}`;
+              if (!grouped.has(key)) {
+                grouped.set(key, { place, area, categories: new Set() });
+              }
+              grouped.get(key).categories.add(category);
+            }
+          }
+        }
+
+        return [...grouped.values()]
+          .map(({ place, area, categories }) => {
+            const categoryKeys = [...categories].sort((a, b) => a.localeCompare(b));
+            const status = aggregatePlaceStatus(
+              categoryKeys.map((category) => getPlaceStatus(area, category, place))
+            );
+            const displayArea = displayAreaForRow(area, categoryKeys);
+            return {
+              place,
+              area: displayArea,
+              categoryKeys,
+              status,
+              category: categoryKeys.map(formatLabel).join(", "),
+              notes: getPlaceNotes(displayArea, categoryKeys[0], place),
+            };
+          })
+          .sort((a, b) => a.area.localeCompare(b.area) || a.place.localeCompare(b.place));
+      }
+
+      async function deletePlace(area, place, categoryKeys) {
+        for (const category of categoryKeys) {
+          const places = namesByArea[area]?.[category];
+          if (!places) {
+            continue;
+          }
+          const index = places.indexOf(place);
+          if (index !== -1) {
+            places.splice(index, 1);
+          }
+          clearPlaceStatus(area, category, place);
+          clearPlaceNotes(area, category, place);
+        }
+
+        try {
+          await persistDelete(area, place, categoryKeys);
+        } catch (error) {
+          showError("Could not delete place.");
+          console.error(error);
+          try {
+            namesByArea = await loadData();
+            populateMainDropdowns();
+            renderViewTable();
+          } catch {
+            /* keep local state */
+          }
+          return;
+        }
+
+        populateMainDropdowns();
+        renderViewTable();
+      }
+
+      function closeViewRowMenus() {
+        if (!viewRowMenu) {
+          return;
+        }
+        viewRowMenu.classList.remove("is-open");
+        if (activeMenuButton) {
+          activeMenuButton.setAttribute("aria-expanded", "false");
+          activeMenuButton = null;
+        }
+      }
+
+      function openViewRowMenu(menuButton, area, place, categoryKeys, status) {
+        if (!viewRowMenu || !viewRowDelete) {
+          return;
+        }
+        activeMenuButton = menuButton;
+        menuButton.setAttribute("aria-expanded", "true");
+
+        const menuActions = [...viewRowStatusButtons.map(({ el }) => el), viewRowEdit, viewRowDelete].filter(
+          Boolean
+        );
+        for (const menuAction of menuActions) {
+          menuAction.dataset.area = area;
+          menuAction.dataset.place = place;
+          menuAction.dataset.categories = JSON.stringify(categoryKeys);
+        }
+
+        for (const { el, status: buttonStatus } of viewRowStatusButtons) {
+          el.hidden = buttonStatus === status;
+        }
+
+        viewRowMenu.classList.add("is-open");
+
+        const rect = menuButton.getBoundingClientRect();
+        const panelWidth = viewRowMenu.offsetWidth || 104;
+        const panelHeight = viewRowMenu.offsetHeight || 120;
+        const menuGap = 8;
+        const viewportPad = 8;
+        let top = rect.top + rect.height / 2 - panelHeight / 2;
+        let left = rect.left - panelWidth - menuGap;
+
+        top = Math.max(viewportPad, Math.min(top, window.innerHeight - panelHeight - viewportPad));
+        left = Math.max(viewportPad, left);
+
+        viewRowMenu.style.top = `${top}px`;
+        viewRowMenu.style.left = `${left}px`;
+      }
+
+      function createRowMenuButton(place, area, categoryKeys, status) {
+        const menu = document.createElement("div");
+        menu.className = "view-row-menu";
+
+        const menuButton = document.createElement("button");
+        menuButton.type = "button";
+        menuButton.className = "view-row-menu-btn";
+        menuButton.setAttribute("aria-label", `Options for ${place}`);
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.innerHTML =
+          '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="13" r="1.5" fill="currentColor"/></svg>';
+
+        menuButton.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const isOpen = activeMenuButton === menuButton && viewRowMenu.classList.contains("is-open");
+          closeViewRowMenus();
+          if (!isOpen) {
+            openViewRowMenu(menuButton, area, place, categoryKeys, status);
+          }
+        });
+
+        menu.appendChild(menuButton);
+        return menu;
+      }
+
+      function populateViewFilters() {
+        const previousArea = viewFilterArea?.value ?? "";
+        const previousCategory = viewFilterCategory?.value ?? "";
+
+        fillSelect(viewFilterArea, ["", ...getAreas()], {
+          labels: { "": "All areas" },
+        });
+        fillSelect(viewFilterCategory, ["", ...getAllCategories()], {
+          labels: { "": "All categories" },
+        });
+
+        if ([...viewFilterArea.options].some((option) => option.value === previousArea)) {
+          viewFilterArea.value = previousArea;
+        }
+        if (
+          [...viewFilterCategory.options].some((option) => option.value === previousCategory)
+        ) {
+          viewFilterCategory.value = previousCategory;
+        }
+      }
+
+      function getFilteredPlaceRows() {
+        const areaFilter = viewFilterArea?.value ?? "";
+        const categoryFilter = viewFilterCategory?.value ?? "";
+
+        return getAllPlaceRows().filter((row) => {
+          if (areaFilter && row.area !== areaFilter) {
+            return false;
+          }
+          if (categoryFilter && !row.categoryKeys.includes(categoryFilter)) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function renderViewTable() {
+        const tbody = document.getElementById("view-table-body");
+        const rows = getFilteredPlaceRows();
+        const hasFilters = Boolean(viewFilterArea?.value || viewFilterCategory?.value);
+        tbody.innerHTML = "";
+
+        if (rows.length === 0) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 6;
+          cell.className = "view-empty";
+          cell.textContent = hasFilters
+            ? "No places match these filters."
+            : "No places yet.";
+          row.appendChild(cell);
+          tbody.appendChild(row);
+          return;
+        }
+
+        for (const { place, category, area, categoryKeys, status, notes } of rows) {
+          const row = document.createElement("tr");
+
+          const statusCell = document.createElement("td");
+          statusCell.className = "status-cell";
+          statusCell.appendChild(createStatusIndicator(status));
+          row.appendChild(statusCell);
+
+          const placeCell = document.createElement("td");
+          placeCell.textContent = place;
+          row.appendChild(placeCell);
+
+          const categoryCell = document.createElement("td");
+          categoryCell.textContent = category;
+          row.appendChild(categoryCell);
+
+          const areaCell = document.createElement("td");
+          areaCell.textContent = area;
+          row.appendChild(areaCell);
+
+          const notesCell = document.createElement("td");
+          notesCell.className = "notes-cell";
+          if (notes) {
+            const notesText = document.createElement("span");
+            notesText.className = "notes-text";
+            notesText.textContent = notes;
+            notesText.title = notes;
+            notesCell.appendChild(notesText);
+          }
+          row.appendChild(notesCell);
+
+          const actionsCell = document.createElement("td");
+          actionsCell.className = "view-row-actions";
+          actionsCell.appendChild(createRowMenuButton(place, area, categoryKeys, status));
+          row.appendChild(actionsCell);
+
+          tbody.appendChild(row);
+        }
+      }
+
+      async function setRowStatus(area, place, categoryKeys, status) {
+        try {
+          await persistSetStatus(area, place, categoryKeys, status);
+        } catch (error) {
+          showError("Could not update status.");
+          console.error(error);
+          try {
+            namesByArea = await loadData();
+            populateMainDropdowns();
+            renderViewTable();
+          } catch {
+            /* keep local state */
+          }
+          return;
+        }
+        renderViewTable();
+      }
+
+      function openViewDialog() {
+        populateViewFilters();
+        renderViewTable();
+        const viewDialog = document.getElementById("view-dialog");
+        viewDialog.showModal();
+        viewDialog.focus();
+      }
+
+      function closeViewDialog() {
+        closeViewRowMenus();
+        document.getElementById("view-dialog").close();
+      }
+
+      async function updatePlace(
+        originalPlace,
+        originalArea,
+        placeName,
+        areaNames,
+        categoryNames,
+        notes = ""
+      ) {
+        removePlaceFromArea(originalPlace, originalArea);
+
+        try {
+          await persistDeleteAllInArea(originalArea, originalPlace);
+        } catch (error) {
+          showError("Could not update place.");
+          console.error(error);
+          try {
+            namesByArea = await loadData();
+            populateMainDropdowns();
+            renderViewTable();
+          } catch {
+            /* keep local state */
+          }
+          return;
+        }
+
+        await addPlaces(areaNames, categoryNames, placeName, notes);
+        renderViewTable();
+      }
+
+      async function addPlaces(areaNames, categoryNames, placeName, notes = "") {
+        for (const categoryName of categoryNames) {
+          removeMoviePlaceFromStaleAreas(placeName, categoryName);
+          for (const areaName of effectiveAreasForCategory(areaNames, categoryName)) {
+            addPlaceToData(areaName, categoryName, placeName);
+          }
+        }
+
+        setPlaceNotesForAll(areaNames, categoryNames, placeName, notes);
+
+        try {
+          await persistAdds(areaNames, categoryNames, placeName, notes);
+        } catch (error) {
+          showError("Could not save place.");
+          console.error(error);
+          try {
+            namesByArea = await loadData();
+            populateMainDropdowns();
+          } catch {
+            /* keep local state */
+          }
+          return;
+        }
+
+        populateMainDropdowns();
+        categorySelect.value = categoryNames[0];
+        if (isMovieCategory(categoryNames[0])) {
+          areaSelect.value = BLANK_AREA;
+        } else if (areaNames.length > 0) {
+          areaSelect.value = areaNames[0];
+        }
+        syncAreaForCategory();
+      }
+
+      document.getElementById("add-open").addEventListener("click", openAddDialog);
+      document.getElementById("add-cancel").addEventListener("click", closeAddDialog);
+      document.getElementById("view-all").addEventListener("click", openViewDialog);
+      document.getElementById("view-close").addEventListener("click", closeViewDialog);
+
+      for (const filterSelect of [viewFilterArea, viewFilterCategory]) {
+        filterSelect?.addEventListener("change", () => {
+          closeViewRowMenus();
+          renderViewTable();
+        });
+      }
+
+      viewRowEdit?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!viewRowEdit.dataset.categories) {
+          return;
+        }
+        openEditDialog(
+          viewRowEdit.dataset.place,
+          viewRowEdit.dataset.area,
+          JSON.parse(viewRowEdit.dataset.categories)
+        );
+        closeViewRowMenus();
+      });
+
+      for (const { el, status } of viewRowStatusButtons) {
+        el?.addEventListener("click", async (event) => {
+          event.stopPropagation();
+          if (!el.dataset.categories) {
+            return;
+          }
+          await setRowStatus(
+            el.dataset.area,
+            el.dataset.place,
+            JSON.parse(el.dataset.categories),
+            status
+          );
+          closeViewRowMenus();
+        });
+      }
+
+      viewRowDelete?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!viewRowDelete.dataset.categories) {
+          return;
+        }
+        pendingDelete = {
+          area: viewRowDelete.dataset.area,
+          place: viewRowDelete.dataset.place,
+          categoryKeys: JSON.parse(viewRowDelete.dataset.categories),
+        };
+        deleteConfirmMessage.textContent = `Delete "${pendingDelete.place}"?`;
+        closeViewRowMenus();
+        deleteConfirmDialog.showModal();
+      });
+
+      deleteConfirmNo?.addEventListener("click", () => {
+        pendingDelete = null;
+        deleteConfirmDialog.close();
+      });
+
+      deleteConfirmYes?.addEventListener("click", async () => {
+        const target = pendingDelete;
+        if (!target) {
+          deleteConfirmDialog.close();
+          return;
+        }
+        pendingDelete = null;
+        deleteConfirmDialog.close();
+        await deletePlace(target.area, target.place, target.categoryKeys);
+      });
+
+      deleteConfirmDialog?.addEventListener("close", () => {
+        pendingDelete = null;
+      });
+
+      document.getElementById("view-dialog").addEventListener("click", (event) => {
+        if (
+          !event.target.closest(".view-row-menu") &&
+          !event.target.closest("#view-row-menu")
+        ) {
+          closeViewRowMenus();
+        }
+      });
+
+      document.querySelector(".view-table-scroll")?.addEventListener("scroll", closeViewRowMenus);
+      categorySelect.addEventListener("change", () => {
+        fillSelect(areaSelect, getAreasForSelect(categorySelect.value));
+        syncAreaForCategory();
+      });
+
+      addCategoryList.addEventListener("change", (event) => {
+        if (event.target.type !== "checkbox") {
+          return;
+        }
+        const categoryNames = resolveCategoriesForAdd();
+        if (!categoryNames.length || !categoryNames.every(isMovieCategory)) {
+          return;
+        }
+        for (const input of addAreaList.querySelectorAll('input[type="checkbox"]')) {
+          input.checked = false;
+        }
+        addAreaNew.value = "";
+      });
+
+      document.getElementById("add-next-name").addEventListener("click", goToAreaStep);
+      document.getElementById("add-next-area").addEventListener("click", goToCategoryStep);
+      document.getElementById("add-next-category").addEventListener("click", goToNotesStep);
+
+      for (const backButton of document.querySelectorAll(".add-dialog-back")) {
+        backButton.addEventListener("click", () => {
+          showAddStep(backButton.dataset.back);
+        });
+      }
+
+      document.getElementById("pick").addEventListener("click", () => {
+        const area = areaSelect.value;
+        const category = categorySelect.value;
+        const names = getPickPool(area, category);
+
+        if (names.length === 0) {
+          const areaPlaces = namesByArea[area]?.[category] ?? [];
+          const everywherePlaces = namesByArea[EVERYWHERE_AREA]?.[category] ?? [];
+          const hasAnyPlaces =
+            area === EVERYWHERE_AREA
+              ? everywherePlaces.length > 0
+              : areaPlaces.length > 0 || everywherePlaces.length > 0;
+          document.getElementById("result").textContent = hasAnyPlaces
+            ? "No places to pick"
+            : "No places yet";
+          return;
+        }
+
+        const index = Math.floor(Math.random() * names.length);
+        document.getElementById("result").textContent = names[index];
+      });
+
+      addForm.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.target.closest("button")) {
+          return;
+        }
+
+        if (event.target === addNotesInput) {
+          return;
+        }
+
+        const step = getAddStep();
+        if (step === "name") {
+          event.preventDefault();
+          goToAreaStep();
+        } else if (step === "area") {
+          event.preventDefault();
+          goToCategoryStep();
+        } else if (step === "category") {
+          event.preventDefault();
+          goToNotesStep();
+        }
+      });
+
+      addForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (getAddStep() !== "notes") {
+          return;
+        }
+
+        const placeName = addPlaceInput.value.trim();
+        const categoryNames = resolveCategoriesForAdd();
+        const needsArea = categoryNames.some((category) => !isMovieCategory(category));
+        const areaNames = needsArea ? resolveAreasForAdd() : [];
+        const notes = addNotesInput.value.trim();
+
+        if (!placeName) {
+          showAddStep("name");
+          addPlaceInput.focus();
+          return;
+        }
+        if (needsArea && areaNames.length === 0) {
+          showAddStep("area");
+          addAreaNew.focus();
+          return;
+        }
+        if (categoryNames.length === 0) {
+          showAddStep("category");
+          addCategoryNew.focus();
+          return;
+        }
+
+        if (editPlace) {
+          await updatePlace(
+            editPlace.place,
+            editPlace.area,
+            placeName,
+            areaNames,
+            categoryNames,
+            notes
+          );
+        } else {
+          await addPlaces(areaNames, categoryNames, placeName, notes);
+        }
+        closeAddDialog();
+      });
+
+      async function startPlacesApp() {
+        if (!authRequired || !supabaseClient) {
+          showApp();
+          await bootstrapAppData();
+          return;
+        }
+
+        const {
+          data: { session },
+        } = await supabaseClient.auth.getSession();
+
+        if (session && isAllowedEmail(session.user)) {
+          await onAuthenticated();
+          return;
+        }
+
+        if (session) {
+          await rejectUnauthorizedSession(session, { showDenied: false });
+          return;
+        }
+
+        clearAuthAttempt();
+        cleanOAuthUrl();
+        clearAccessDeniedTimer();
+        accessDenied = false;
+        authDenied.hidden = true;
+        showAuthGate();
+
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          if (event === "INITIAL_SESSION") {
+            return;
+          }
+
+          if (event === "SIGNED_OUT" || !session) {
+            resetAppData();
+            showAuthGate();
+            return;
+          }
+
+          if (signingOut) {
+            return;
+          }
+
+          if (!isAllowedEmail(session.user)) {
+            await rejectUnauthorizedSession(session, {
+              showDenied: shouldShowAccessDenied(event),
+            });
+            return;
+          }
+
+          resetAppData();
+          await onAuthenticated();
+        });
+      }
+
+      startPlacesApp();
+    </script>
+  </body>
+</html>
