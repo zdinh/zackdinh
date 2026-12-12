@@ -1790,16 +1790,21 @@ body.woodworking-lightbox-scroll-lock {
   .home-work-list {
     margin-top: 0.5rem;
     padding-top: 2rem;
-    gap: 1.75rem;
+    gap: 2.5rem;
   }
 
   .home-work-row {
-    grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
-    gap: 1rem 1.25rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
   .home-work-image,
   .home-work-image-frame {
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .home-work-copy p {
     max-width: none;
   }
 
